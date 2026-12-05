@@ -54,7 +54,7 @@ export async function createUser({ full_name, email, password, role, category_id
 
   if (requiresCategory) {
     if (!parsedCategoryId) {
-      throw new AppError('La categoría es obligatoria para el rol Solicitante.', 400);
+      throw new AppError('La categoría es obligatoria para el rol Usuario.', 400);
     }
 
     // Verificar que la categoría exista antes de crear el usuario en Auth

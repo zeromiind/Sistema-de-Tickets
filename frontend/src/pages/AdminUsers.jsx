@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../services/api.js';
 
 const ROLE_NAMES = {
-  user: 'Solicitante',
+  user: 'Usuario',
   technician: 'Técnico',
   admin: 'Administrador'
 };
@@ -176,7 +176,7 @@ export default function AdminUsers() {
                 onChange={(e) => setRole(e.target.value)}
                 className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white"
               >
-                <option value="user">Solicitante</option>
+                <option value="user">Usuario</option>
                 <option value="technician">Técnico</option>
                 <option value="admin">Administrador</option>
               </select>

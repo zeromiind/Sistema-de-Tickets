@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 const ROLE_LABELS = {
   admin: 'Administrador',
   technician: 'Técnico',
-  user: 'Solicitante'
+  user: 'Usuario'
 };
 
 export default function Navbar() {
