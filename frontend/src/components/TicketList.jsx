@@ -44,7 +44,7 @@ export default function TicketList({
                     {badge.label}
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
-                    {ticket.category?.name || 'General'}
+                    {ticket.category?.name || 'Global'}
                   </span>
                 </div>
                 <h3 className="text-base font-semibold text-slate-900">

@@ -33,15 +33,8 @@ export default function NewTicket() {
         La categoría del ticket se asignará automáticamente según tu área de trabajo.
       </p>
 
-      <div className="mt-4 p-3 bg-indigo-50 border border-indigo-200 rounded-md text-sm text-indigo-800">
-        {profile.categories?.name ? (
-          <>
-            Área asignada automáticamente:{' '}
-            <span className="font-semibold">{profile.categories.name}</span>
-          </>
-        ) : (
-          'Ticket de soporte general (sin área fija).'
-        )}
+      <div className="mt-4 p-3.5 bg-indigo-50 border border-indigo-200 rounded-md text-base font-bold text-indigo-900">
+        Área: {profile.categories?.name || 'Global'}
       </div>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">

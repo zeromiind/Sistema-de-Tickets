@@ -291,7 +291,9 @@ export default function AdminUsers() {
                       </span>
                     </td>
                     <td className="px-6 py-3 text-slate-700">
-                      {u.categories?.name || '—'}
+                      {u.categories?.name || (
+                        <span className="text-slate-500 font-medium">Global</span>
+                      )}
                     </td>
                   </tr>
                 ))}

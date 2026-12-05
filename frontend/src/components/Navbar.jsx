@@ -47,7 +47,7 @@ export default function Navbar() {
             <p className="font-semibold text-slate-800">{profile.full_name}</p>
             <p className="text-slate-500">
               {ROLE_LABELS[profile.role] || profile.role}
-              {profile.categories?.name && (
+              {profile.role === 'user' && profile.categories?.name && (
                 <>
                   {' '}·{' '}
                   <span className="font-medium text-indigo-600">
