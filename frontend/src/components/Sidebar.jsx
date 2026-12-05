@@ -54,9 +54,6 @@ export default function Sidebar() {
             <span className="block text-sm font-bold text-white tracking-tight">
               Soporte Tickets
             </span>
-            <span className="block text-[11px] text-slate-400">
-              Mesa de Ayuda
-            </span>
           </div>
         </Link>
         <button
