@@ -162,7 +162,7 @@ export default function Dashboard() {
 
         <Link
           to="/tickets/new"
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg shadow-sm transition"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold rounded-lg shadow-sm transition"
         >
           <Plus className="w-4 h-4" />
           Nuevo Ticket
@@ -218,7 +218,7 @@ export default function Dashboard() {
       {profile.role === 'admin' && areaDistribution.length > 0 && (
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
-            <BarChart3 className="w-4 h-4 text-teal-600" />
+            <BarChart3 className="w-4 h-4 text-violet-600" />
             <h2 className="text-sm font-semibold text-slate-800">
               Tickets por Área (Top {areaDistribution.length})
             </h2>
@@ -228,11 +228,11 @@ export default function Dashboard() {
               <div key={item.name} className="bg-slate-50 rounded-lg p-3 border border-slate-100">
                 <div className="flex items-center justify-between text-xs mb-1.5">
                   <span className="font-medium text-slate-700 truncate">{item.name}</span>
-                  <span className="font-bold text-teal-700">{item.count}</span>
+                  <span className="font-bold text-violet-700">{item.count}</span>
                 </div>
                 <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-teal-600 rounded-full"
+                    className="h-full bg-violet-600 rounded-full"
                     style={{ width: `${item.pct}%` }}
                   />
                 </div>
@@ -251,14 +251,14 @@ export default function Dashboard() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar por #ID, título o descripción..."
-            className="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+            className="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
         >
           <option value="">Todos los estados</option>
           <option value="open">Abiertos</option>
@@ -271,7 +271,7 @@ export default function Dashboard() {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
             >
               <option value="">Todas las áreas</option>
               {categories.map((cat) => (
@@ -284,7 +284,7 @@ export default function Dashboard() {
             <select
               value={techFilter}
               onChange={(e) => setTechFilter(e.target.value)}
-              className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
             >
               <option value="">Todos los técnicos</option>
               <option value="unassigned">Sin asignar</option>

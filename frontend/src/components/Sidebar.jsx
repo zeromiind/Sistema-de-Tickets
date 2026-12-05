@@ -39,15 +39,15 @@ export default function Sidebar() {
     .join('');
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-slate-900 text-slate-200 w-64">
+    <div className="flex flex-col h-full bg-neutral-900 text-neutral-200 w-64">
       {/* Logo / Marca */}
-      <div className="flex items-center justify-between px-5 py-5 border-b border-slate-800">
+      <div className="flex items-center justify-between px-5 py-5 border-b border-neutral-800">
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
           className="flex items-center gap-2.5"
         >
-          <div className="p-2 rounded-lg bg-teal-600 text-white shadow-sm">
+          <div className="p-2 rounded-lg bg-violet-600 text-white shadow-sm">
             <Headset className="w-5 h-5" />
           </div>
           <div>
@@ -79,7 +79,7 @@ export default function Sidebar() {
               onClick={() => setMobileOpen(false)}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                 active
-                  ? 'bg-teal-600 text-white shadow-sm'
+                  ? 'bg-violet-600 text-white shadow-sm'
                   : 'text-slate-300 hover:bg-slate-800 hover:text-white'
               }`}
             >
@@ -91,9 +91,9 @@ export default function Sidebar() {
       </nav>
 
       {/* Perfil y Salir */}
-      <div className="p-4 border-t border-slate-800 bg-slate-950/40">
+      <div className="p-4 border-t border-neutral-800 bg-neutral-950/50">
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-9 h-9 rounded-full bg-teal-600/20 border border-teal-500/40 text-teal-300 flex items-center justify-center text-xs font-bold shrink-0">
+          <div className="w-9 h-9 rounded-full bg-violet-600/20 border border-violet-500/40 text-violet-300 flex items-center justify-center text-xs font-bold shrink-0">
             {initials || 'US'}
           </div>
           <div className="min-w-0">
@@ -123,9 +123,9 @@ export default function Sidebar() {
   return (
     <>
       {/* Barra móvil superior */}
-      <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-slate-900 text-white px-4 py-3 border-b border-slate-800">
+      <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-neutral-900 text-white px-4 py-3 border-b border-neutral-800">
         <Link to="/" className="flex items-center gap-2">
-          <div className="p-1.5 rounded-md bg-teal-600">
+          <div className="p-1.5 rounded-md bg-violet-600">
             <Headset className="w-4 h-4" />
           </div>
           <span className="text-sm font-bold">Soporte Tickets</span>

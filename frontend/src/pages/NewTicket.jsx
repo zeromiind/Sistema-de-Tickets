@@ -70,8 +70,8 @@ export default function NewTicket() {
         Describe el inconveniente y adjunta una captura si es necesario.
       </p>
 
-      <div className="mt-4 p-3.5 bg-teal-50 border border-teal-200 rounded-lg text-base font-bold text-teal-900 flex items-center gap-2">
-        <MapPin className="w-5 h-5 text-teal-600 shrink-0" />
+      <div className="mt-4 p-3.5 bg-violet-50 border border-violet-200 rounded-lg text-base font-bold text-violet-900 flex items-center gap-2">
+        <MapPin className="w-5 h-5 text-violet-600 shrink-0" />
         <span>Área: {profile.categories?.name || 'Global'}</span>
       </div>
 
@@ -91,7 +91,7 @@ export default function NewTicket() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ej. Impresora sin conexión en recepción"
-            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
             required
           />
         </div>
@@ -105,7 +105,7 @@ export default function NewTicket() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Describe qué está ocurriendo y cualquier detalle relevante..."
-            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
             required
           />
         </div>
@@ -126,9 +126,9 @@ export default function NewTicket() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 border border-dashed border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-slate-50 hover:bg-teal-50/50 hover:border-teal-400 transition"
+              className="inline-flex items-center gap-2 px-4 py-2.5 border border-dashed border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-slate-50 hover:bg-violet-50/50 hover:border-violet-400 transition"
             >
-              <Camera className="w-5 h-5 text-teal-600" />
+              <Camera className="w-5 h-5 text-violet-600" />
               Adjuntar captura / foto
             </button>
           ) : (
@@ -161,7 +161,7 @@ export default function NewTicket() {
           <button
             type="submit"
             disabled={submitting}
-            className="px-4 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg shadow-sm disabled:opacity-50"
+            className="px-4 py-2 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-lg shadow-sm disabled:opacity-50"
           >
             {submitting ? 'Enviando...' : 'Crear Ticket'}
           </button>

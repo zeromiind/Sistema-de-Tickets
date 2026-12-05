@@ -151,7 +151,7 @@ export default function TicketList({
                   {role === 'admin' && (
                     <button
                       onClick={() => onOpenAssign(ticket)}
-                      className="px-3 py-1.5 text-xs font-medium bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-md transition"
+                      className="px-3 py-1.5 text-xs font-medium bg-violet-50 text-violet-700 hover:bg-violet-100 rounded-md transition"
                     >
                       {ticket.assigned_to ? 'Reasignar Técnico / Prioridad' : 'Asignar Técnico y Prioridad'}
                     </button>
@@ -162,7 +162,7 @@ export default function TicketList({
                       <select
                         value={ticket.status}
                         onChange={(e) => onChangeStatus(ticket.id, e.target.value)}
-                        className="text-xs border border-slate-300 rounded-md px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        className="text-xs border border-slate-300 rounded-md px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500"
                       >
                         <option value="open">Estado: Abierto</option>
                         <option value="in_progress">Estado: En Progreso</option>
