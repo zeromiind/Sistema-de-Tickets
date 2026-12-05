@@ -1,0 +1,18 @@
+{
+  "name": "tickets-sistema-backend",
+  "version": "1.0.0",
+  "description": "API REST en Node.js + Express para el sistema de tickets de soporte",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "helmet": "^8.0.0",
+    "express": "^4.21.2"
+  }
+}
