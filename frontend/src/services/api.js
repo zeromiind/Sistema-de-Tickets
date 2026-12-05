@@ -7,8 +7,9 @@ async function request(path, options = {}) {
     data: { session }
   } = await supabase.auth.getSession();
 
+  const isFormData = options.body instanceof FormData;
   const headers = {
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...options.headers
   };
 
@@ -43,16 +44,24 @@ export const api = {
     request('/categories', { method: 'POST', body: JSON.stringify({ name }) }),
 
   // Tickets
-  getTickets: (status) => {
-    const query = status ? `?status=${encodeURIComponent(status)}` : '';
+  getTickets: (filters = {}) => {
+    const params = new URLSearchParams();
+    if (typeof filters === 'string') {
+      if (filters) params.set('status', filters);
+    } else {
+      Object.entries(filters).forEach(([key, val]) => {
+        if (val) params.set(key, val);
+      });
+    }
+    const query = params.toString() ? `?${params.toString()}` : '';
     return request(`/tickets${query}`);
   },
-  createTicket: (data) =>
-    request('/tickets', { method: 'POST', body: JSON.stringify(data) }),
-  assignTechnician: (ticketId, technicianId) =>
+  createTicket: (formData) =>
+    request('/tickets', { method: 'POST', body: formData }),
+  assignTechnician: (ticketId, technicianId, priority) =>
     request(`/tickets/${ticketId}/assign`, {
       method: 'PATCH',
-      body: JSON.stringify({ technician_id: technicianId })
+      body: JSON.stringify({ technician_id: technicianId, priority })
     }),
   updateTicketStatus: (ticketId, status) =>
     request(`/tickets/${ticketId}/status`, {

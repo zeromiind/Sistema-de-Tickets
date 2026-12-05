@@ -1,7 +1,15 @@
 import { useState } from 'react';
 
+const PRIORITIES = [
+  { value: 'low', label: 'Baja' },
+  { value: 'medium', label: 'Media' },
+  { value: 'high', label: 'Alta' },
+  { value: 'urgent', label: 'Urgente' }
+];
+
 export default function AssignModal({ ticket, technicians, onClose, onSave }) {
   const [technicianId, setTechnicianId] = useState(ticket?.assigned_to || '');
+  const [priority, setPriority] = useState(ticket?.priority || 'medium');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -16,7 +24,7 @@ export default function AssignModal({ ticket, technicians, onClose, onSave }) {
     setSubmitting(true);
     setError('');
     try {
-      await onSave(ticket.id, technicianId);
+      await onSave(ticket.id, technicianId, priority);
       onClose();
     } catch (err) {
       setError(err.message);
@@ -27,9 +35,9 @@ export default function AssignModal({ ticket, technicians, onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg max-w-md w-full p-6 shadow-xl">
+      <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
         <h2 className="text-lg font-semibold text-slate-900">
-          Asignar Técnico — Ticket #{ticket.id}
+          Asignar Técnico y Prioridad — #{ticket.id}
         </h2>
         <p className="text-sm text-slate-600 mt-1">{ticket.title}</p>
 
@@ -54,6 +62,24 @@ export default function AssignModal({ ticket, technicians, onClose, onSave }) {
               {technicians.map((tech) => (
                 <option key={tech.id} value={tech.id}>
                   {tech.full_name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Prioridad del ticket
+            </label>
+            <select
+              value={priority}
+              onChange={(e) => setPriority(e.target.value)}
+              className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              required
+            >
+              {PRIORITIES.map((p) => (
+                <option key={p.value} value={p.value}>
+                  {p.label}
                 </option>
               ))}
             </select>

@@ -16,6 +16,12 @@ EXCEPTION
     WHEN duplicate_object THEN null;
 END $$;
 
+DO $$ BEGIN
+    CREATE TYPE ticket_priority AS ENUM ('low', 'medium', 'high', 'urgent');
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
+
 -- 2. Tabla de Categorías (Áreas de trabajo)
 CREATE TABLE IF NOT EXISTS public.categories (
     id SERIAL PRIMARY KEY,
@@ -53,6 +59,8 @@ CREATE TABLE IF NOT EXISTS public.tickets (
     description TEXT NOT NULL,
     category_id INTEGER REFERENCES public.categories(id) ON DELETE RESTRICT,
     status ticket_status NOT NULL DEFAULT 'open',
+    priority ticket_priority,
+    image_url TEXT,
     created_by UUID NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
     assigned_to UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
     solution TEXT,

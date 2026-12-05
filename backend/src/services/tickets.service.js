@@ -6,6 +6,8 @@ const TICKET_SELECT = `
   title,
   description,
   status,
+  priority,
+  image_url,
   solution,
   created_at,
   updated_at,
@@ -19,6 +21,8 @@ const TICKET_SELECT = `
 `;
 
 const VALID_MANUAL_STATUSES = ['open', 'in_progress'];
+const VALID_PRIORITIES = ['low', 'medium', 'high', 'urgent'];
+const ATTACHMENTS_BUCKET = 'ticket-attachments';
 
 /**
  * Obtiene un ticket por ID y valida que el técnico solo acceda a sus tickets asignados.
@@ -44,7 +48,7 @@ async function getAuthorizedTicket(ticketId, user) {
 /**
  * Lista tickets aplicando visibilidad estricta según el rol del usuario.
  */
-export async function listTickets(user, statusFilter) {
+export async function listTickets(user, filters = {}) {
   let query = supabaseAdmin
     .from('tickets')
     .select(TICKET_SELECT)
@@ -54,21 +58,69 @@ export async function listTickets(user, statusFilter) {
     query = query.eq('created_by', user.id);
   } else if (user.role === 'technician') {
     query = query.eq('assigned_to', user.id);
+  } else if (user.role === 'admin') {
+    if (filters.category_id) {
+      query = query.eq('category_id', Number(filters.category_id));
+    }
+    if (filters.assigned_to === 'unassigned') {
+      query = query.is('assigned_to', null);
+    } else if (filters.assigned_to) {
+      query = query.eq('assigned_to', filters.assigned_to);
+    }
   }
 
-  if (statusFilter) {
-    query = query.eq('status', statusFilter);
+  if (filters.status) {
+    query = query.eq('status', filters.status);
   }
 
   const { data, error } = await query;
   if (error) throw new AppError(error.message, 500);
+
+  if (filters.search && filters.search.trim()) {
+    const term = filters.search.trim().toLowerCase();
+    return data.filter(
+      (t) =>
+        String(t.id).includes(term) ||
+        t.title.toLowerCase().includes(term) ||
+        t.description.toLowerCase().includes(term)
+    );
+  }
+
   return data;
 }
 
 /**
- * Crea un ticket heredando automáticamente la categoría del perfil del creador.
+ * Sube una imagen opcional al bucket de Supabase Storage y retorna su URL pública.
  */
-export async function createTicket(user, { title, description }) {
+async function uploadTicketImage(userId, file) {
+  if (!file) return null;
+
+  const ext = file.originalname.split('.').pop()?.toLowerCase() || 'png';
+  const filePath = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const { error: uploadError } = await supabaseAdmin.storage
+    .from(ATTACHMENTS_BUCKET)
+    .upload(filePath, file.buffer, {
+      contentType: file.mimetype,
+      upsert: false
+    });
+
+  if (uploadError) {
+    throw new AppError(`Error al subir la imagen: ${uploadError.message}`, 500);
+  }
+
+  const { data } = supabaseAdmin.storage
+    .from(ATTACHMENTS_BUCKET)
+    .getPublicUrl(filePath);
+
+  return data.publicUrl;
+}
+
+/**
+ * Crea un ticket heredando automáticamente la categoría del perfil del creador
+ * y adjuntando una imagen opcional si se envió.
+ */
+export async function createTicket(user, { title, description }, file) {
   const cleanTitle = typeof title === 'string' ? title.trim() : '';
   const cleanDescription = typeof description === 'string' ? description.trim() : '';
 
@@ -76,12 +128,15 @@ export async function createTicket(user, { title, description }) {
     throw new AppError('El título y la descripción son obligatorios.', 400);
   }
 
+  const imageUrl = await uploadTicketImage(user.id, file);
+
   const { data, error } = await supabaseAdmin
     .from('tickets')
     .insert({
       title: cleanTitle,
       description: cleanDescription,
       category_id: user.category_id || null,
+      image_url: imageUrl,
       created_by: user.id,
       status: 'open'
     })
@@ -93,11 +148,18 @@ export async function createTicket(user, { title, description }) {
 }
 
 /**
- * Asigna un técnico a un ticket (operación exclusiva del administrador).
+ * Asigna un técnico y la prioridad a un ticket (operación exclusiva del administrador).
  */
-export async function assignTechnician(ticketId, technicianId) {
+export async function assignTechnician(ticketId, technicianId, priority) {
   if (!technicianId) {
     throw new AppError('Debes seleccionar un técnico.', 400);
+  }
+
+  if (!VALID_PRIORITIES.includes(priority)) {
+    throw new AppError(
+      `Prioridad inválida. Valores permitidos: ${VALID_PRIORITIES.join(', ')}.`,
+      400
+    );
   }
 
   const { data: ticket, error: ticketError } = await supabaseAdmin
@@ -126,7 +188,7 @@ export async function assignTechnician(ticketId, technicianId) {
 
   const { data, error } = await supabaseAdmin
     .from('tickets')
-    .update({ assigned_to: technicianId })
+    .update({ assigned_to: technicianId, priority })
     .eq('id', ticketId)
     .select(TICKET_SELECT)
     .single();
