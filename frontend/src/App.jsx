@@ -39,6 +39,11 @@ function ProtectedLayout({ children, requiredRole }) {
   );
 }
 
+function HomeRoute() {
+  const { profile } = useAuth();
+  return profile?.role === 'admin' ? <AdminReports /> : <Dashboard />;
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -47,6 +52,14 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route
             path="/"
+            element={
+              <ProtectedLayout>
+                <HomeRoute />
+              </ProtectedLayout>
+            }
+          />
+          <Route
+            path="/tickets"
             element={
               <ProtectedLayout>
                 <Dashboard />
@@ -71,11 +84,7 @@ export default function App() {
           />
           <Route
             path="/admin/reports"
-            element={
-              <ProtectedLayout requiredRole="admin">
-                <AdminReports />
-              </ProtectedLayout>
-            }
+            element={<Navigate to="/" replace />}
           />
           <Route
             path="/admin/users"

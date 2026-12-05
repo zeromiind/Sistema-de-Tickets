@@ -1,12 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Download,
+  FileSpreadsheet,
+  FileText,
   Ticket as TicketIcon
 } from 'lucide-react';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import {
   Area,
   AreaChart,
@@ -69,6 +74,18 @@ export default function AdminReports() {
   const [range, setRange] = useState('30d');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [exportOpen, setExportOpen] = useState(false);
+  const exportMenuRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target)) {
+        setExportOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   useEffect(() => {
     setLoading(true);
@@ -256,6 +273,85 @@ export default function AdminReports() {
     link.download = `reporte-tickets-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
+    setExportOpen(false);
+  }
+
+  function handleExportPdf() {
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+    const rangeLabel =
+      range === '7d' ? 'Últimos 7 días' : range === '30d' ? 'Últimos 30 días' : 'Todo el historial';
+
+    // Encabezado ejecutivo
+    doc.setFillColor(23, 23, 23);
+    doc.rect(0, 0, doc.internal.pageSize.getWidth(), 64, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(16);
+    doc.text('Reporte Ejecutivo — Sistema de Tickets de Soporte', 40, 30);
+    doc.setFontSize(10);
+    doc.setTextColor(212, 212, 216);
+    doc.text(
+      `Período: ${rangeLabel}   |   Generado: ${new Date().toLocaleString('es-ES')}`,
+      40,
+      48
+    );
+
+    // Tabla 1: Resumen KPI
+    autoTable(doc, {
+      startY: 82,
+      head: [['Total Tickets', 'Tasa de Resolución', 'Tiempo Promedio de Cierre', 'Críticos Activos']],
+      body: [[
+        String(kpis.total),
+        `${kpis.resolutionRate}%`,
+        kpis.avgResolution,
+        String(kpis.criticalActive)
+      ]],
+      headStyles: { fillColor: [124, 58, 237] },
+      styles: { fontSize: 10, halign: 'center' }
+    });
+
+    // Tabla 2: Volumen por Área
+    if (areaData.length > 0) {
+      autoTable(doc, {
+        startY: doc.lastAutoTable.finalY + 18,
+        head: [['Área / Categoría', 'Total de Tickets']],
+        body: areaData.map((a) => [a.name, String(a.total)]),
+        headStyles: { fillColor: [39, 39, 42] },
+        styles: { fontSize: 9 },
+        tableWidth: 340
+      });
+    }
+
+    // Tabla 3: Rendimiento por Técnico
+    if (techData.length > 0) {
+      autoTable(doc, {
+        startY: doc.lastAutoTable.finalY + 18,
+        head: [['Técnico', 'Activos', 'Cerrados', 'Tiempo Promedio de Cierre']],
+        body: techData.map((t) => [t.name, String(t.activos), String(t.cerrados), t.avgLabel]),
+        headStyles: { fillColor: [39, 39, 42] },
+        styles: { fontSize: 9 }
+      });
+    }
+
+    // Tabla 4: Detalle de Tickets
+    autoTable(doc, {
+      startY: doc.lastAutoTable.finalY + 18,
+      head: [['#ID', 'Título', 'Área', 'Estado', 'Prioridad', 'Técnico', 'Creación', 'Cierre']],
+      body: scopedTickets.map((t) => [
+        `#${t.id}`,
+        t.title,
+        t.category?.name || 'Global',
+        STATUS_LABELS[t.status] || t.status,
+        PRIORITY_LABELS[t.priority || 'none'],
+        t.technician?.full_name || 'Sin asignar',
+        new Date(t.created_at).toLocaleDateString('es-ES'),
+        t.closed_at ? new Date(t.closed_at).toLocaleDateString('es-ES') : '—'
+      ]),
+      headStyles: { fillColor: [124, 58, 237] },
+      styles: { fontSize: 8 }
+    });
+
+    doc.save(`reporte-tickets-${new Date().toISOString().slice(0, 10)}.pdf`);
+    setExportOpen(false);
   }
 
   return (
@@ -282,14 +378,45 @@ export default function AdminReports() {
             <option value="all">Todo el historial</option>
           </select>
 
-          <button
-            onClick={handleExportCsv}
-            disabled={scopedTickets.length === 0}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold rounded-lg shadow-sm transition disabled:opacity-50"
-          >
-            <Download className="w-4 h-4" />
-            Exportar CSV
-          </button>
+          <div className="relative" ref={exportMenuRef}>
+            <button
+              type="button"
+              onClick={() => setExportOpen((prev) => !prev)}
+              disabled={scopedTickets.length === 0}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold rounded-lg shadow-sm transition disabled:opacity-50"
+            >
+              <Download className="w-4 h-4" />
+              Exportar
+              <ChevronDown className="w-4 h-4" />
+            </button>
+
+            {exportOpen && (
+              <div className="absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-30">
+                <button
+                  type="button"
+                  onClick={handleExportPdf}
+                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-violet-50 hover:text-violet-700 transition"
+                >
+                  <FileText className="w-4 h-4 text-violet-600 shrink-0" />
+                  <div>
+                    <p className="font-medium">Descargar PDF</p>
+                    <p className="text-[11px] text-slate-400">Tablas para jefatura</p>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-violet-50 hover:text-violet-700 transition"
+                >
+                  <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div>
+                    <p className="font-medium">Descargar CSV</p>
+                    <p className="text-[11px] text-slate-400">Hoja de cálculo Excel</p>
+                  </div>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
