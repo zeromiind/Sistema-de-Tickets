@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FolderPlus, UserPlus } from 'lucide-react';
 import { api } from '../services/api.js';
 
 const ROLE_NAMES = {
@@ -122,7 +123,8 @@ export default function AdminUsers() {
           onSubmit={handleCreateUser}
           className="lg:col-span-2 bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-4"
         >
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+            <UserPlus className="w-5 h-5 text-teal-600" />
             Crear Nueva Cuenta
           </h2>
 
@@ -207,7 +209,7 @@ export default function AdminUsers() {
             <button
               type="submit"
               disabled={creatingUser}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-md disabled:opacity-50"
+              className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg shadow-sm disabled:opacity-50"
             >
               {creatingUser ? 'Creando...' : 'Crear Cuenta'}
             </button>
@@ -216,7 +218,8 @@ export default function AdminUsers() {
 
         {/* Formulario agregar categoría */}
         <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-4">
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
+            <FolderPlus className="w-5 h-5 text-teal-600" />
             Nueva Categoría
           </h2>
           <form onSubmit={handleCreateCategory} className="space-y-3">
@@ -286,7 +289,7 @@ export default function AdminUsers() {
                     </td>
                     <td className="px-6 py-3 text-slate-600">{u.email}</td>
                     <td className="px-6 py-3">
-                      <span className="px-2 py-0.5 text-xs rounded-full bg-indigo-50 text-indigo-700 font-medium">
+                      <span className="px-2.5 py-0.5 text-xs rounded-full bg-teal-50 text-teal-700 font-medium">
                         {ROLE_NAMES[u.role] || u.role}
                       </span>
                     </td>

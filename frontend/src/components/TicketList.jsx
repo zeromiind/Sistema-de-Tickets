@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Calendar, CheckCircle2, User, Wrench } from 'lucide-react';
 
 const STATUS_STYLES = {
   open: { label: 'Abierto', classes: 'bg-amber-100 text-amber-800' },
@@ -83,22 +84,28 @@ export default function TicketList({
                   </h3>
                 </div>
 
-                <div className="text-xs text-slate-500 text-right space-y-0.5">
-                  <p>
+                <div className="text-xs text-slate-500 text-right space-y-1">
+                  <p className="inline-flex items-center justify-end gap-1 w-full">
+                    <User className="w-3.5 h-3.5 text-slate-400" />
                     Creado por:{' '}
                     <span className="font-medium text-slate-700">
                       {ticket.creator?.full_name || 'N/A'}
                     </span>
                   </p>
-                  <p>
+                  <p className="inline-flex items-center justify-end gap-1 w-full">
+                    <Wrench className="w-3.5 h-3.5 text-slate-400" />
                     Técnico:{' '}
                     <span className="font-medium text-slate-700">
                       {ticket.technician?.full_name || 'Sin asignar'}
                     </span>
                   </p>
-                  <p>Creado: {formatDate(ticket.created_at)}</p>
+                  <p className="inline-flex items-center justify-end gap-1 w-full">
+                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                    Creado: {formatDate(ticket.created_at)}
+                  </p>
                   {ticket.closed_at && (
-                    <p className="text-emerald-700 font-medium">
+                    <p className="inline-flex items-center justify-end gap-1 w-full text-emerald-700 font-medium">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
                       Cerrado: {formatDate(ticket.closed_at)}
                     </p>
                   )}
@@ -144,7 +151,7 @@ export default function TicketList({
                   {role === 'admin' && (
                     <button
                       onClick={() => onOpenAssign(ticket)}
-                      className="px-3 py-1.5 text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-md transition"
+                      className="px-3 py-1.5 text-xs font-medium bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-md transition"
                     >
                       {ticket.assigned_to ? 'Reasignar Técnico / Prioridad' : 'Asignar Técnico y Prioridad'}
                     </button>
@@ -155,7 +162,7 @@ export default function TicketList({
                       <select
                         value={ticket.status}
                         onChange={(e) => onChangeStatus(ticket.id, e.target.value)}
-                        className="text-xs border border-slate-300 rounded-md px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="text-xs border border-slate-300 rounded-md px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
                       >
                         <option value="open">Estado: Abierto</option>
                         <option value="in_progress">Estado: En Progreso</option>

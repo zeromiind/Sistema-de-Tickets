@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  CheckCircle2,
+  Clock,
+  Plus,
+  Search,
+  UserX,
+  Zap,
+  BarChart3
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../services/api.js';
 import TicketList from '../components/TicketList.jsx';
@@ -114,6 +123,23 @@ export default function Dashboard() {
     setAllTickets((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
   }
 
+  const areaDistribution = useMemo(() => {
+    if (profile?.role !== 'admin' || allTickets.length === 0) return [];
+    const counts = {};
+    allTickets.forEach((t) => {
+      const name = t.category?.name || 'Global';
+      counts[name] = (counts[name] || 0) + 1;
+    });
+    return Object.entries(counts)
+      .map(([name, count]) => ({
+        name,
+        count,
+        pct: Math.round((count / allTickets.length) * 100)
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+  }, [allTickets, profile?.role]);
+
   const titleByRole = {
     admin: 'Panel de Tickets',
     technician: 'Mis Tickets Asignados',
@@ -136,9 +162,10 @@ export default function Dashboard() {
 
         <Link
           to="/tickets/new"
-          className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg shadow-sm transition"
         >
-          + Nuevo Ticket
+          <Plus className="w-4 h-4" />
+          Nuevo Ticket
         </Link>
       </div>
 
@@ -154,11 +181,7 @@ export default function Dashboard() {
           subtitle="Pendientes de atención"
           accentClasses="border-t-4 border-t-amber-400"
           iconBg="bg-amber-50 text-amber-600"
-          icon={
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          }
+          icon={<Clock className="w-6 h-6" />}
         />
 
         <StatCard
@@ -167,11 +190,7 @@ export default function Dashboard() {
           subtitle="En revisión técnica"
           accentClasses="border-t-4 border-t-blue-500"
           iconBg="bg-blue-50 text-blue-600"
-          icon={
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-          }
+          icon={<Zap className="w-6 h-6" />}
         />
 
         <StatCard
@@ -180,11 +199,7 @@ export default function Dashboard() {
           subtitle="Resueltos con solución"
           accentClasses="border-t-4 border-t-emerald-500"
           iconBg="bg-emerald-50 text-emerald-600"
-          icon={
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          }
+          icon={<CheckCircle2 className="w-6 h-6" />}
         />
 
         {profile.role === 'admin' && (
@@ -194,31 +209,56 @@ export default function Dashboard() {
             subtitle="Esperando técnico"
             accentClasses="border-t-4 border-t-rose-500"
             iconBg="bg-rose-50 text-rose-600"
-            icon={
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-              </svg>
-            }
+            icon={<UserX className="w-6 h-6" />}
           />
         )}
       </div>
 
+      {/* Distribución por área (solo Admin cuando hay tickets) */}
+      {profile.role === 'admin' && areaDistribution.length > 0 && (
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <div className="flex items-center gap-2 mb-3">
+            <BarChart3 className="w-4 h-4 text-teal-600" />
+            <h2 className="text-sm font-semibold text-slate-800">
+              Tickets por Área (Top {areaDistribution.length})
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {areaDistribution.map((item) => (
+              <div key={item.name} className="bg-slate-50 rounded-lg p-3 border border-slate-100">
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="font-medium text-slate-700 truncate">{item.name}</span>
+                  <span className="font-bold text-teal-700">{item.count}</span>
+                </div>
+                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-teal-600 rounded-full"
+                    style={{ width: `${item.pct}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Barra de búsqueda y filtros */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-wrap items-center gap-3">
-        <div className="flex-1 min-w-[200px]">
+        <div className="flex-1 min-w-[200px] relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar por #ID, título o descripción..."
-            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
         >
           <option value="">Todos los estados</option>
           <option value="open">Abiertos</option>
@@ -231,7 +271,7 @@ export default function Dashboard() {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
             >
               <option value="">Todas las áreas</option>
               {categories.map((cat) => (
@@ -244,7 +284,7 @@ export default function Dashboard() {
             <select
               value={techFilter}
               onChange={(e) => setTechFilter(e.target.value)}
-              className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
             >
               <option value="">Todos los técnicos</option>
               <option value="unassigned">Sin asignar</option>

@@ -55,7 +55,7 @@ export default function AssignModal({ ticket, technicians, onClose, onSave }) {
             <select
               value={technicianId}
               onChange={(e) => setTechnicianId(e.target.value)}
-              className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
               required
             >
               <option value="">-- Seleccionar técnico --</option>
@@ -74,7 +74,7 @@ export default function AssignModal({ ticket, technicians, onClose, onSave }) {
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value)}
-              className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
               required
             >
               {PRIORITIES.map((p) => (
@@ -96,7 +96,7 @@ export default function AssignModal({ ticket, technicians, onClose, onSave }) {
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-md disabled:opacity-50"
+              className="px-4 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-lg disabled:opacity-50"
             >
               {submitting ? 'Guardando...' : 'Asignar'}
             </button>

@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
-import Navbar from './components/Navbar.jsx';
+import Sidebar from './components/Sidebar.jsx';
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import NewTicket from './pages/NewTicket.jsx';
@@ -26,9 +26,13 @@ function ProtectedLayout({ children, requiredRole }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar />
-      <main className="max-w-6xl mx-auto px-4 py-8">{children}</main>
+    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
+      <Sidebar />
+      <main className="flex-1 min-w-0">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {children}
+        </div>
+      </main>
     </div>
   );
 }
