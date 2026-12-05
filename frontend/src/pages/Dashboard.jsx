@@ -86,6 +86,7 @@ export default function Dashboard() {
 
   const filteredTickets = useMemo(() => {
     return allTickets.filter((t) => {
+      if (t.status === 'closed') return false;
       if (statusFilter && t.status !== statusFilter) return false;
       if (categoryFilter && String(t.category_id) !== categoryFilter) return false;
       if (techFilter === 'unassigned' && t.assigned_to) return false;
@@ -196,7 +197,7 @@ export default function Dashboard() {
         <StatCard
           label="Cerrados"
           value={stats.closed}
-          subtitle="Resueltos con solución"
+          subtitle="Movidos al Historial"
           accentClasses="border-t-4 border-t-emerald-500"
           iconBg="bg-emerald-50 text-emerald-600"
           icon={<CheckCircle2 className="w-6 h-6" />}
@@ -260,10 +261,9 @@ export default function Dashboard() {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
         >
-          <option value="">Todos los estados</option>
+          <option value="">Todos los activos</option>
           <option value="open">Abiertos</option>
           <option value="in_progress">En Progreso</option>
-          <option value="closed">Cerrados</option>
         </select>
 
         {profile.role === 'admin' && (

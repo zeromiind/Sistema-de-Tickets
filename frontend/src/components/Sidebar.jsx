@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   Ticket,
   PlusCircle,
+  Archive,
+  BarChart3,
   Users,
   LogOut,
   Menu,
@@ -27,8 +29,12 @@ export default function Sidebar() {
   const navItems = [
     { to: '/', label: 'Tickets', icon: Ticket },
     { to: '/tickets/new', label: 'Nuevo Ticket', icon: PlusCircle },
+    { to: '/history', label: 'Historial', icon: Archive },
     ...(profile.role === 'admin'
-      ? [{ to: '/admin/users', label: 'Usuarios y Áreas', icon: Users }]
+      ? [
+          { to: '/admin/reports', label: 'Reportes', icon: BarChart3 },
+          { to: '/admin/users', label: 'Usuarios y Áreas', icon: Users }
+        ]
       : [])
   ];
 

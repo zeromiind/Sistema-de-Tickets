@@ -4,6 +4,8 @@ import Sidebar from './components/Sidebar.jsx';
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import NewTicket from './pages/NewTicket.jsx';
+import History from './pages/History.jsx';
+import AdminReports from './pages/AdminReports.jsx';
 import AdminUsers from './pages/AdminUsers.jsx';
 
 function ProtectedLayout({ children, requiredRole }) {
@@ -56,6 +58,22 @@ export default function App() {
             element={
               <ProtectedLayout>
                 <NewTicket />
+              </ProtectedLayout>
+            }
+          />
+          <Route
+            path="/history"
+            element={
+              <ProtectedLayout>
+                <History />
+              </ProtectedLayout>
+            }
+          />
+          <Route
+            path="/admin/reports"
+            element={
+              <ProtectedLayout requiredRole="admin">
+                <AdminReports />
               </ProtectedLayout>
             }
           />
