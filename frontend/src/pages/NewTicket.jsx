@@ -34,10 +34,14 @@ export default function NewTicket() {
       </p>
 
       <div className="mt-4 p-3 bg-indigo-50 border border-indigo-200 rounded-md text-sm text-indigo-800">
-        Área asignada automáticamente:{' '}
-        <span className="font-semibold">
-          {profile.categories?.name || 'Sin área'}
-        </span>
+        {profile.categories?.name ? (
+          <>
+            Área asignada automáticamente:{' '}
+            <span className="font-semibold">{profile.categories.name}</span>
+          </>
+        ) : (
+          'Ticket de soporte general (sin área fija).'
+        )}
       </div>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">

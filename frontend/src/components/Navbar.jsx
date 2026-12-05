@@ -46,10 +46,15 @@ export default function Navbar() {
           <div className="text-right text-xs sm:text-sm">
             <p className="font-semibold text-slate-800">{profile.full_name}</p>
             <p className="text-slate-500">
-              {ROLE_LABELS[profile.role] || profile.role} ·{' '}
-              <span className="font-medium text-indigo-600">
-                {profile.categories?.name || 'Sin área'}
-              </span>
+              {ROLE_LABELS[profile.role] || profile.role}
+              {profile.categories?.name && (
+                <>
+                  {' '}·{' '}
+                  <span className="font-medium text-indigo-600">
+                    {profile.categories.name}
+                  </span>
+                </>
+              )}
             </p>
           </div>
           <button

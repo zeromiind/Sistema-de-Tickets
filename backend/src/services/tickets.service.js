@@ -81,7 +81,7 @@ export async function createTicket(user, { title, description }) {
     .insert({
       title: cleanTitle,
       description: cleanDescription,
-      category_id: user.category_id,
+      category_id: user.category_id || null,
       created_by: user.id,
       status: 'open'
     })

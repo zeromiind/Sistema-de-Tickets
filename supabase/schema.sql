@@ -41,8 +41,9 @@ CREATE TABLE IF NOT EXISTS public.profiles (
     full_name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     role user_role NOT NULL DEFAULT 'user',
-    category_id INTEGER NOT NULL REFERENCES public.categories(id) ON DELETE RESTRICT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    category_id INTEGER REFERENCES public.categories(id) ON DELETE RESTRICT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT chk_user_requires_category CHECK (role <> 'user' OR category_id IS NOT NULL)
 );
 
 -- 4. Tabla de Tickets
@@ -50,7 +51,7 @@ CREATE TABLE IF NOT EXISTS public.tickets (
     id SERIAL PRIMARY KEY,
     title TEXT NOT NULL,
     description TEXT NOT NULL,
-    category_id INTEGER NOT NULL REFERENCES public.categories(id) ON DELETE RESTRICT,
+    category_id INTEGER REFERENCES public.categories(id) ON DELETE RESTRICT,
     status ticket_status NOT NULL DEFAULT 'open',
     created_by UUID NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
     assigned_to UUID REFERENCES public.profiles(id) ON DELETE SET NULL,

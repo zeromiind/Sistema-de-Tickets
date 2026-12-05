@@ -13,7 +13,7 @@ SELECT
     'Administrador General',
     u.email,
     'admin'::user_role,
-    (SELECT id FROM public.categories ORDER BY id ASC LIMIT 1)
+    NULL
 FROM auth.users u
 WHERE u.email = 'admin@empresa.com'
 ON CONFLICT (id) DO NOTHING;

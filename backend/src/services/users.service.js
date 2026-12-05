@@ -37,10 +37,11 @@ export async function listTechnicians() {
 export async function createUser({ full_name, email, password, role, category_id }) {
   const cleanName = typeof full_name === 'string' ? full_name.trim() : '';
   const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
-  const parsedCategoryId = Number(category_id);
+  const requiresCategory = role === 'user';
+  const parsedCategoryId = requiresCategory ? Number(category_id) : null;
 
-  if (!cleanName || !cleanEmail || !password || !role || !parsedCategoryId) {
-    throw new AppError('Todos los campos son obligatorios (nombre, correo, contraseña, rol y categoría).', 400);
+  if (!cleanName || !cleanEmail || !password || !role) {
+    throw new AppError('Nombre, correo, contraseña y rol son obligatorios.', 400);
   }
 
   if (password.length < 6) {
@@ -51,15 +52,21 @@ export async function createUser({ full_name, email, password, role, category_id
     throw new AppError(`Rol inválido. Valores permitidos: ${VALID_ROLES.join(', ')}.`, 400);
   }
 
-  // Verificar que la categoría exista antes de crear el usuario en Auth
-  const { data: category, error: catError } = await supabaseAdmin
-    .from('categories')
-    .select('id')
-    .eq('id', parsedCategoryId)
-    .single();
+  if (requiresCategory) {
+    if (!parsedCategoryId) {
+      throw new AppError('La categoría es obligatoria para el rol Solicitante.', 400);
+    }
 
-  if (catError || !category) {
-    throw new AppError('La categoría seleccionada no existe.', 400);
+    // Verificar que la categoría exista antes de crear el usuario en Auth
+    const { data: category, error: catError } = await supabaseAdmin
+      .from('categories')
+      .select('id')
+      .eq('id', parsedCategoryId)
+      .single();
+
+    if (catError || !category) {
+      throw new AppError('La categoría seleccionada no existe.', 400);
+    }
   }
 
   const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({

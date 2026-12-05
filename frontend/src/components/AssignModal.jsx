@@ -53,7 +53,7 @@ export default function AssignModal({ ticket, technicians, onClose, onSave }) {
               <option value="">-- Seleccionar técnico --</option>
               {technicians.map((tech) => (
                 <option key={tech.id} value={tech.id}>
-                  {tech.full_name} ({tech.categories?.name || 'Sin área'})
+                  {tech.full_name}
                 </option>
               ))}
             </select>
